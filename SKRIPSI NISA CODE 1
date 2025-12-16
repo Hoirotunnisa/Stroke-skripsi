@@ -1,0 +1,875 @@
+
+R version 4.5.2 (2025-10-31 ucrt) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-w64-mingw32/x64
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+[Previously saved workspace restored]
+
+> install.packages(c(
++   "readxl", "dplyr", "tableone",
++   "rms", "pROC", "DynNom",
++   "ggplot2", "dcurves", "tidyr"
++ ))
+Installing packages into ‘C:/Users/acer/AppData/Local/R/win-library/4.5’
+(as ‘lib’ is unspecified)
+--- Please select a CRAN mirror for use in this session ---
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/readxl_1.4.5.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/dplyr_1.1.4.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/tableone_0.13.2.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/rms_8.1-0.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/pROC_1.19.0.1.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/DynNom_5.1.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/ggplot2_4.0.1.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/dcurves_0.5.1.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.5/tidyr_1.3.1.zip'
+package ‘readxl’ successfully unpacked and MD5 sums checked
+package ‘dplyr’ successfully unpacked and MD5 sums checked
+package ‘tableone’ successfully unpacked and MD5 sums checked
+package ‘rms’ successfully unpacked and MD5 sums checked
+package ‘pROC’ successfully unpacked and MD5 sums checked
+Warning: cannot remove prior installation of package ‘pROC’
+Warning: restored ‘pROC’
+package ‘DynNom’ successfully unpacked and MD5 sums checked
+package ‘ggplot2’ successfully unpacked and MD5 sums checked
+package ‘dcurves’ successfully unpacked and MD5 sums checked
+package ‘tidyr’ successfully unpacked and MD5 sums checked
+
+The downloaded binary packages are in
+        C:\Users\acer\AppData\Local\Temp\RtmpsbSPgd\downloaded_packages
+Warning message:
+In file.copy(savedcopy, lib, recursive = TRUE) :
+  problem copying C:\Users\acer\AppData\Local\R\win-library\4.5\00LOCK\pROC\libs\x64\pROC.dll to C:\Users\acer\AppData\Local\R\win-library\4.5\pROC\libs\x64\pROC.dll: Permission denied
+> 
+> library(readxl)
+> library(dplyr)
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+> library(tableone)
+> library(rms)
+Loading required package: Hmisc
+
+Attaching package: ‘Hmisc’
+
+The following objects are masked from ‘package:dplyr’:
+
+    src, summarize
+
+The following objects are masked from ‘package:base’:
+
+    format.pval, units
+
+> library(pROC)
+Type 'citation("pROC")' for a citation.
+
+Attaching package: ‘pROC’
+
+The following objects are masked from ‘package:stats’:
+
+    cov, smooth, var
+
+> library(DynNom)
+> library(ggplot2)
+Posit Community (formerly RStudio Community) is a great place to get help: https://forum.posit.co/c/tidyverse
+> library(dcurves)
+> library(tidyr)
+
+Attaching package: ‘tidyr’
+
+The following object is masked _by_ ‘.GlobalEnv’:
+
+    table1
+
+> 
+> 
+> #----------------INPUT DATA-------------------
+> stroke <- read_excel(file.choose())
+-/                                                                                                                                                                     /                                                                                                                                                                     -                                                                                                                                                                     > 
+> 
+> 
+> #------------PREPROCESSING DATA---------------
+> 
+> #3.1 Cek struktur
+> str(stroke)
+tibble [4,981 × 11] (S3: tbl_df/tbl/data.frame)
+ $ gender           : chr [1:4981] "Male" "Male" "Female" "Female" ...
+ $ age              : num [1:4981] 67 80 49 79 81 74 69 78 81 61 ...
+ $ hypertension     : num [1:4981] 0 0 0 1 0 1 0 0 1 0 ...
+ $ heart_disease    : num [1:4981] 1 1 0 0 0 1 0 0 0 1 ...
+ $ ever_married     : chr [1:4981] "Yes" "Yes" "Yes" "Yes" ...
+ $ work_type        : chr [1:4981] "Private" "Private" "Private" "Self-employed" ...
+ $ Residence_type   : chr [1:4981] "Urban" "Rural" "Urban" "Rural" ...
+ $ avg_glucose_level: num [1:4981] 229 106 171 174 186 ...
+ $ bmi              : num [1:4981] 36.6 32.5 34.4 24 29 27.4 22.8 24.2 29.7 36.8 ...
+ $ smoking_status   : chr [1:4981] "formerly smoked" "never smoked" "smokes" "never smoked" ...
+ $ stroke           : num [1:4981] 1 1 1 1 1 1 1 1 1 1 ...
+> summary(stroke)
+    gender               age         hypertension     heart_disease     ever_married        work_type         Residence_type     avg_glucose_level      bmi      
+ Length:4981        Min.   : 0.08   Min.   :0.00000   Min.   :0.00000   Length:4981        Length:4981        Length:4981        Min.   : 55.12    Min.   :14.0  
+ Class :character   1st Qu.:25.00   1st Qu.:0.00000   1st Qu.:0.00000   Class :character   Class :character   Class :character   1st Qu.: 77.23    1st Qu.:23.7  
+ Mode  :character   Median :45.00   Median :0.00000   Median :0.00000   Mode  :character   Mode  :character   Mode  :character   Median : 91.85    Median :28.1  
+                    Mean   :43.42   Mean   :0.09617   Mean   :0.05521                                                            Mean   :105.94    Mean   :28.5  
+                    3rd Qu.:61.00   3rd Qu.:0.00000   3rd Qu.:0.00000                                                            3rd Qu.:113.86    3rd Qu.:32.6  
+                    Max.   :82.00   Max.   :1.00000   Max.   :1.00000                                                            Max.   :271.74    Max.   :48.9  
+ smoking_status         stroke       
+ Length:4981        Min.   :0.00000  
+ Class :character   1st Qu.:0.00000  
+ Mode  :character   Median :0.00000  
+                    Mean   :0.04979  
+                    3rd Qu.:0.00000  
+                    Max.   :1.00000  
+> 
+> #3.2 Tipe Data (ENCODING)
+> stroke <- stroke %>%
++   mutate(
++     stroke = factor(stroke, levels = c(0,1)),
++     gender = factor(gender),
++     hypertension = factor(hypertension),
++     heart_disease = factor(heart_disease),
++     ever_married = factor(ever_married),
++     work_type = factor(work_type),
++     Residence_type = factor(Residence_type),
++     smoking_status = factor(smoking_status)
++   )
+> 
+> 
+> #3.3 Missing Value (AMAN UNTUK SHINY)
+> stroke <- stroke %>%
++   drop_na(
++     age,
++     avg_glucose_level,
++     bmi,
++     gender,
++     hypertension,
++     heart_disease,
++     stroke
++   )
+> 
+> #----------------EXPLORATORY DATA ANALYSIS (EDA)------------
+> 
+> #4.1 Outcome Distribution
+> table(stroke$stroke)
+
+   0    1 
+4733  248 
+> prop.table(table(stroke$stroke))
+
+        0         1 
+0.9502108 0.0497892 
+> 
+> 
+> #4.2 Distribusi Usia
+> hist(stroke$age,
++      col = "lightblue",
++      main = "Distribusi Usia",
++      xlab = "Usia")
+> 
+> 
+> #4.3 Boxplot Usia vs Stroke
+> boxplot(age ~ stroke, data = stroke,
++         main = "Usia vs Stroke",
++         xlab = "Stroke",
++         ylab = "Usia")
+> 
+> 
+> 
+> #------------------BASELINE CHARACTERISTICS-------------------
+> vars <- c(
++   "age", "avg_glucose_level", "bmi",
++   "gender", "hypertension", "heart_disease",
++   "ever_married", "work_type",
++   "Residence_type", "smoking_status"
++ )
+> 
+> table1 <- CreateTableOne(
++   vars = vars,
++   strata = "stroke",
++   data = stroke,
++   test = TRUE
++ )
+> 
+> print(table1, showAllLevels = TRUE)
+                               Stratified by stroke
+                                level           0              1              p      test
+  n                                               4733            248                    
+  age (mean (SD))                                42.14 (22.35)  67.82 (12.67) <0.001     
+  avg_glucose_level (mean (SD))                 104.57 (43.60) 132.18 (61.77) <0.001     
+  bmi (mean (SD))                                28.41 (6.83)   30.19 (5.66)  <0.001     
+  gender (%)                    Female            2767 (58.5)     140 (56.5)   0.576     
+                                Male              1966 (41.5)     108 (43.5)             
+  hypertension (%)              0                 4320 (91.3)     182 (73.4)  <0.001     
+                                1                  413 ( 8.7)      66 (26.6)             
+  heart_disease (%)             0                 4505 (95.2)     201 (81.0)  <0.001     
+                                1                  228 ( 4.8)      47 (19.0)             
+  ever_married (%)              No                1672 (35.3)      29 (11.7)  <0.001     
+                                Yes               3061 (64.7)     219 (88.3)             
+  work_type (%)                 children           671 (14.2)       2 ( 0.8)  <0.001     
+                                Govt_job           611 (12.9)      33 (13.3)             
+                                Private           2712 (57.3)     148 (59.7)             
+                                Self-employed      739 (15.6)      65 (26.2)             
+  Residence_type (%)            Rural             2336 (49.4)     113 (45.6)   0.272     
+                                Urban             2397 (50.6)     135 (54.4)             
+  smoking_status (%)            formerly smoked    797 (16.8)      70 (28.2)  <0.001     
+                                never smoked      1749 (37.0)      89 (35.9)             
+                                smokes             734 (15.5)      42 (16.9)             
+                                Unknown           1453 (30.7)      47 (19.0)             
+> 
+> 
+> #----------------SPLIT DATA (TRAIN – TEST)---------------
+> set.seed(123)
+> 
+> idx <- sample(seq_len(nrow(stroke)), size = 0.7 * nrow(stroke))
+> train <- stroke[idx, ]
+> test  <- stroke[-idx, ]
+> 
+> nrow(train)
+[1] 3486
+> nrow(test)
+[1] 1495
+> 
+> 
+> 
+> #----------------REGRESI LOGISTIK UNIVARIAT--------------
+> uni_vars <- c(
++   "age",
++   "avg_glucose_level",
++   "bmi",
++   "gender",
++   "hypertension",
++   "heart_disease"
++ )
+> 
+> univariate_models <- lapply(uni_vars, function(v) {
++   glm(
++     as.formula(paste("stroke ~", v)),
++     data = train,
++     family = binomial
++   )
++ })
+> 
+> lapply(univariate_models, summary)
+[[1]]
+
+Call:
+glm(formula = as.formula(paste("stroke ~", v)), family = binomial, 
+    data = train)
+
+Coefficients:
+             Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -7.028370   0.391145  -17.97   <2e-16 ***
+age          0.071827   0.005769   12.45   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1141.0  on 3484  degrees of freedom
+AIC: 1145
+
+Number of Fisher Scoring iterations: 7
+
+
+[[2]]
+
+Call:
+glm(formula = as.formula(paste("stroke ~", v)), family = binomial, 
+    data = train)
+
+Coefficients:
+                   Estimate Std. Error z value Pr(>|z|)    
+(Intercept)       -4.209752   0.192168 -21.907  < 2e-16 ***
+avg_glucose_level  0.010820   0.001343   8.059 7.67e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1330.8  on 3484  degrees of freedom
+AIC: 1334.8
+
+Number of Fisher Scoring iterations: 6
+
+
+[[3]]
+
+Call:
+glm(formula = as.formula(paste("stroke ~", v)), family = binomial, 
+    data = train)
+
+Coefficients:
+            Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -4.20280    0.34360 -12.232  < 2e-16 ***
+bmi          0.04285    0.01101   3.891 9.99e-05 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1373.3  on 3484  degrees of freedom
+AIC: 1377.3
+
+Number of Fisher Scoring iterations: 6
+
+
+[[4]]
+
+Call:
+glm(formula = as.formula(paste("stroke ~", v)), family = binomial, 
+    data = train)
+
+Coefficients:
+            Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -2.95543    0.10256 -28.815   <2e-16 ***
+genderMale   0.03586    0.15675   0.229    0.819    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1388.1  on 3484  degrees of freedom
+AIC: 1392.1
+
+Number of Fisher Scoring iterations: 5
+
+
+[[5]]
+
+Call:
+glm(formula = as.formula(paste("stroke ~", v)), family = binomial, 
+    data = train)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   -3.13021    0.08892 -35.202  < 2e-16 ***
+hypertension1  1.21809    0.18601   6.549 5.81e-11 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1352.6  on 3484  degrees of freedom
+AIC: 1356.6
+
+Number of Fisher Scoring iterations: 6
+
+
+[[6]]
+
+Call:
+glm(formula = as.formula(paste("stroke ~", v)), family = binomial, 
+    data = train)
+
+Coefficients:
+               Estimate Std. Error z value Pr(>|z|)    
+(Intercept)    -3.09965    0.08579 -36.131  < 2e-16 ***
+heart_disease1  1.52098    0.20955   7.258 3.92e-13 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1347.2  on 3484  degrees of freedom
+AIC: 1351.2
+
+Number of Fisher Scoring iterations: 6
+
+
+> #7.1 Odds Ratio Univariat
+> univariate_OR <- lapply(univariate_models, function(model) {
++   exp(cbind(
++     OR = coef(model),
++     confint(model)
++   ))
++ })
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+> 
+> univariate_OR
+[[1]]
+                      OR        2.5 %      97.5 %
+(Intercept) 0.0008863755 0.0003971644 0.001843167
+age         1.0744697695 1.0627917227 1.087124062
+
+[[2]]
+                          OR      2.5 %     97.5 %
+(Intercept)       0.01485005 0.01012702 0.02152673
+avg_glucose_level 1.01087882 1.00819060 1.01351846
+
+[[3]]
+                    OR       2.5 %    97.5 %
+(Intercept) 0.01495366 0.007565142 0.0291133
+bmi         1.04377903 1.021394119 1.0664814
+
+[[4]]
+                    OR      2.5 %     97.5 %
+(Intercept) 0.05205622 0.04230879 0.06327506
+genderMale  1.03651079 0.76038107 1.40719502
+
+[[5]]
+                      OR      2.5 %     97.5 %
+(Intercept)   0.04370861 0.03654248 0.05179638
+hypertension1 3.38071436 2.32538060 4.82947724
+
+[[6]]
+                       OR      2.5 %     97.5 %
+(Intercept)    0.04506506 0.03792176 0.05309389
+heart_disease1 4.57671655 2.99475793 6.82610865
+
+> 
+> 
+> #-----------------REGRESI LOGISTIK MULTIVARIAT-----------------
+> model_glm <- glm(
++   stroke ~ age + hypertension + avg_glucose_level + heart_disease,
++   data = train,
++   family = binomial
++ )
+> 
+> summary(model_glm)
+
+Call:
+glm(formula = stroke ~ age + hypertension + avg_glucose_level + 
+    heart_disease, family = binomial, data = train)
+
+Coefficients:
+                   Estimate Std. Error z value Pr(>|z|)    
+(Intercept)       -7.312954   0.415292 -17.609  < 2e-16 ***
+age                0.065829   0.006046  10.889  < 2e-16 ***
+hypertension1      0.270755   0.198571   1.364 0.172721    
+avg_glucose_level  0.004676   0.001383   3.382 0.000721 ***
+heart_disease1     0.294619   0.224485   1.312 0.189378    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1388.2  on 3485  degrees of freedom
+Residual deviance: 1123.8  on 3481  degrees of freedom
+AIC: 1133.8
+
+Number of Fisher Scoring iterations: 7
+
+> 
+> exp(cbind(
++   OR = coef(model_glm),
++   confint(model_glm)
++ ))
+Waiting for profiling to be done...
+                            OR        2.5 %      97.5 %
+(Intercept)       0.0006668441 0.0002851232 0.001455303
+age               1.0680443293 1.0558366192 1.081183731
+hypertension1     1.3109533552 0.8801282371 1.919673008
+avg_glucose_level 1.0046873179 1.0019391359 1.007392104
+heart_disease1    1.3426152908 0.8541364973 2.063505695
+> 
+> 
+> 
+> #--------------------RESTRICTED CUBIC SPLINE (RCS)-------------------
+> dd <- datadist(train)
+> options(datadist = "dd")
+> 
+> fit_rcs <- lrm(
++   stroke ~ rcs(age, 4) +
++            rcs(avg_glucose_level, 4) +
++            hypertension + heart_disease,
++   data = train,
++   x = TRUE,
++   y = TRUE
++ )
+> 
+> anova(fit_rcs)
+                Wald Statistics          Response: stroke 
+
+ Factor            Chi-Square d.f. P     
+ age               105.60     3    <.0001
+  Nonlinear          5.64     2    0.0597
+ avg_glucose_level  10.97     3    0.0119
+  Nonlinear          0.61     2    0.7368
+ hypertension        1.66     1    0.1982
+ heart_disease       2.04     1    0.1533
+ TOTAL NONLINEAR     6.19     4    0.1853
+ TOTAL             153.55     8    <.0001
+> 
+> 
+> 
+> #----------------------------Plot RCS--------------------------------
+> plot(Predict(fit_rcs, age, fun = exp),
++      xlab = "Age",
++      ylab = "Odds Ratio")
+> 
+> plot(Predict(fit_rcs, avg_glucose_level, fun = exp),
++      xlab = "Avg Glucose Level",
++      ylab = "Odds Ratio")
+> 
+> 
+> #-----------------------NOMOGRAM STATIK------------------------------
+> fit_nom <- lrm(
++   stroke ~ age + hypertension + avg_glucose_level + heart_disease,
++   data = train,
++   x = TRUE,
++   y = TRUE
++ )
+> 
+> nom <- nomogram(
++   fit_nom,
++   fun = plogis,
++   funlabel = "Probabilitas Stroke"
++ )
+> 
+> plot(nom)
+> 
+> 
+> 
+> #-------------------ROC CURVE (Training & Testing Set)---------------
+> library(pROC)
+> 
+> # Prediksi probabilitas
+> pred_train <- predict(model_glm, newdata = train, type = "response")
+> pred_test  <- predict(model_glm, newdata = test,  type = "response")
+> 
+> # ROC Training
+> roc_train <- roc(train$stroke, pred_train)
+Setting levels: control = 0, case = 1
+Setting direction: controls < cases
+> plot(roc_train, col = "blue", main = "ROC Curve - Training Set")
+> auc(roc_train)
+Area under the curve: 0.8374
+> 
+> # ROC Testing
+> roc_test <- roc(test$stroke, pred_test)
+Setting levels: control = 0, case = 1
+Setting direction: controls < cases
+> plot(roc_test, col = "red", main = "ROC Curve - Testing Set")
+> auc(roc_test)
+Area under the curve: 0.8576
+> 
+> 
+> #------------------CALIBRATION CURVE (BOOTSTRAP)-----------------------
+> library(rms)
+> 
+> dd <- datadist(train)
+> options(datadist = "dd")
+> 
+> cal <- calibrate(
++   fit_nom,
++   method = "boot",
++   B = 1000
++ )
+> 
+> plot(cal,
++      xlab = "Predicted Probability",
++      ylab = "Observed Probability")
+
+n=3486   Mean absolute error=0.006   Mean squared error=0.00016
+0.9 Quantile of absolute error=0.02
+
+> 
+> 
+> #----------------------------------------------------
+> library(dcurves)
+> 
+> # Pastikan prediksi probabilitas (0–1)
+> train$pred_risk <- predict(
++   model_glm,
++   newdata = train,
++   type = "response"
++ )
+> 
+> # Decision Curve Analysis
+> dca_res <- dca(
++   stroke ~ pred_risk,
++   data = train,
++   thresholds = seq(0, 1, by = 0.01)
++ )
+Assuming '1' is [Event] and '0' is [non-Event]
+> 
+> # Plot DCA
+> plot(dca_res)
+> 
+> #------------------------------------------------------
+> library(dcurves)
+> 
+> # 1. Prediksi probabilitas (0–1)
+> train$pred_risk <- predict(
++   model_glm,
++   newdata = train,
++   type = "response"
++ )
+> 
+> # Cek range (HARUS 0–1)
+> range(train$pred_risk)
+[1] 0.0008835603 0.4397547136
+> 
+> 
+> #-------------------------------------------------------
+> # 2. Decision Curve Analysis
+> dca_res <- dca(
++   formula = stroke ~ pred_risk,
++   data = train,
++   thresholds = seq(0, 1, by = 0.01)
++ )
+Assuming '1' is [Event] and '0' is [non-Event]
+> 
+> # 3. Plot DCA
+> plot(dca_res)
+> 
+> 
+> 
+> 
+> 
+> #--------------------------DYNAMIC NOMOGRAM---------------------------
+> library(DynNom)
+> library(rms)
+> 
+> # Pastikan outcome 0/1 numeric
+> train$stroke_num <- as.numeric(as.character(train$stroke))
+> 
+> # Pastikan variabel numerik
+> train$age <- as.numeric(train$age)
+> train$avg_glucose_level <- as.numeric(train$avg_glucose_level)
+> 
+> # Faktor binary (AMAN)
+> train$hypertension  <- factor(train$hypertension, levels = c(0,1))
+> train$heart_disease <- factor(train$heart_disease, levels = c(0,1))
+> 
+> 
+> 
+> #-------------------FIT MODEL KHUSUS UNTUK DYNAMIC NOMOGRAM----------------
+> dd <- datadist(train)
+> options(datadist = "dd")
+> 
+> fit_dyn <- lrm(
++   stroke_num ~ age + hypertension + avg_glucose_level + heart_disease,
++   data = train,
++   x = TRUE,
++   y = TRUE
++ )
+> 
+> 
+> DynNom(
++   fit_dyn,
++   data = train
++ )
+Loading required package: shiny
+
+Attaching package: ‘shiny’
+
+The following object is masked from ‘package:rms’:
+
+    validate
+
+
+Listening on http://127.0.0.1:6950
+Warning: Error in : In sliderInput(): `min`, `max`, and `value` cannot be NULL, NA, or empty.
+  119: stop
+  118: validate_slider_value
+  117: sliderInput
+  116: renderUI
+  115: func
+  102: renderFunc
+  101: output$manySliders
+    3: runApp
+    2: DynNom.core
+    1: DynNom
+
+Warning messages:
+1: In mean.default(data[, as.numeric(i.dat)], na.rm = T) :
+  argument is not numeric or logical: returning NA
+2: In mean.default(data[, as.numeric(i.dat)], na.rm = T) :
+  argument is not numeric or logical: returning NA
+
+> 
+> 
+> #----------------------FIT MODEL KHUSUS DynNom------------------------
+> library(rms)
+> library(DynNom)
+> 
+> dd <- datadist(dyn_data)
+Error: object 'dyn_data' not found
+> options(datadist = "dd")
+> 
+> fit_dyn <- lrm(
++   stroke ~ age + hypertension + avg_glucose_level + heart_disease,
++   data = dyn_data,
++   x = TRUE,
++   y = TRUE
++ )
+Error: object 'dyn_data' not found
+> #-----------------------BUAT DATA KHUSUS DynNom-----------------------
+> # ===============================
+> # DATA KHUSUS UNTUK DYNAMIC NOMOGRAM
+> # ===============================
+> 
+> dyn_data <- train %>%
++   dplyr::select(
++     stroke,
++     age,
++     avg_glucose_level,
++     hypertension,
++     heart_disease
++   )
+> 
+> # Outcome HARUS numeric 0/1
+> dyn_data$stroke <- as.numeric(as.character(dyn_data$stroke))
+> 
+> # Semua prediktor numeric
+> dyn_data$age               <- as.numeric(dyn_data$age)
+> dyn_data$avg_glucose_level <- as.numeric(dyn_data$avg_glucose_level)
+> dyn_data$hypertension      <- as.numeric(as.character(dyn_data$hypertension))
+> dyn_data$heart_disease     <- as.numeric(as.character(dyn_data$heart_disease))
+> 
+> # Pastikan tidak ada NA
+> dyn_data <- na.omit(dyn_data)
+> 
+> 
+> str(dyn_data)
+tibble [3,486 × 5] (S3: tbl_df/tbl/data.frame)
+ $ stroke           : num [1:3486] 0 0 0 0 0 0 0 0 0 0 ...
+ $ age              : num [1:3486] 44 39 51 65 40 65 32 21 0.8 55 ...
+ $ avg_glucose_level: num [1:3486] 97.2 74.3 122.5 196.4 72.8 ...
+ $ hypertension     : num [1:3486] 0 0 0 0 0 0 0 0 0 0 ...
+ $ heart_disease    : num [1:3486] 0 0 0 1 0 0 0 0 0 0 ...
+> summary(dyn_data)
+     stroke            age        avg_glucose_level  hypertension     heart_disease    
+ Min.   :0.0000   Min.   : 0.08   Min.   : 55.12    Min.   :0.00000   Min.   :0.00000  
+ 1st Qu.:0.0000   1st Qu.:26.00   1st Qu.: 77.13    1st Qu.:0.00000   1st Qu.:0.00000  
+ Median :0.0000   Median :45.00   Median : 91.34    Median :0.00000   Median :0.00000  
+ Mean   :0.0502   Mean   :43.61   Mean   :105.62    Mean   :0.09581   Mean   :0.05536  
+ 3rd Qu.:0.0000   3rd Qu.:61.00   3rd Qu.:113.23    3rd Qu.:0.00000   3rd Qu.:0.00000  
+ Max.   :1.0000   Max.   :82.00   Max.   :267.76    Max.   :1.00000   Max.   :1.00000  
+> sapply(dyn_data, function(x) c(min=min(x), max=max(x)))
+    stroke   age avg_glucose_level hypertension heart_disease
+min      0  0.08             55.12            0             0
+max      1 82.00            267.76            1             1
+> 
+> 
+> #-------------------FIT MODEL KHUSUS DynNom-----------------
+> library(rms)
+> library(DynNom)
+> 
+> dd <- datadist(dyn_data)
+> options(datadist = "dd")
+> 
+> fit_dyn <- lrm(
++   stroke ~ age + hypertension + avg_glucose_level + heart_disease,
++   data = dyn_data,
++   x = TRUE,
++   y = TRUE
++ )
+> 
+> 
+> #
+> DynNom(
++   fit_dyn,
++   data = dyn_data,
++   clevel = 0.95
++ )
+
+Listening on http://127.0.0.1:6950
+Warning: Error in : In sliderInput(): `min`, `max`, and `value` cannot be NULL, NA, or empty.
+  119: stop
+  118: validate_slider_value
+  117: sliderInput
+  116: renderUI
+  115: func
+  102: renderFunc
+  101: output$manySliders
+    3: runApp
+    2: DynNom.core
+    1: DynNom
+Warning: Error in <-: 'names' attribute [3] must be the same length as the vector [2]
+  143: <reactive>
+  121: new.d
+  120: renderPlotly
+  119: func
+  116: shinyRenderWidget
+  115: func
+  102: renderFunc
+  101: output$plot
+    3: runApp
+    2: DynNom.core
+    1: DynNom
+Warning: Error in <-: 'names' attribute [3] must be the same length as the vector [2]
+  150: <Anonymous>
+  149: stop
+  148: new.d
+  143: <reactive>
+  121: data2
+  119: renderPrint
+  118: func
+  102: renderFunc
+  101: output$data.pred
+    3: runApp
+    2: DynNom.core
+    1: DynNom
+Warning: Error in : In sliderInput(): `min`, `max`, and `value` cannot be NULL, NA, or empty.
+  119: stop
+  118: validate_slider_value
+  117: sliderInput
+  116: renderUI
+  115: func
+  102: renderFunc
+  101: output$manySliders
+    3: runApp
+    2: DynNom.core
+    1: DynNom
+
+Warning messages:
+1: In mean.default(data[, as.numeric(i.dat)], na.rm = T) :
+  argument is not numeric or logical: returning NA
+2: In mean.default(data[, as.numeric(i.dat)], na.rm = T) :
+  argument is not numeric or logical: returning NA
+3: In mean.default(data[, as.numeric(i.dat)], na.rm = T) :
+  argument is not numeric or logical: returning NA
+4: In mean.default(data[, as.numeric(i.dat)], na.rm = T) :
+  argument is not numeric or logical: returning NA
+
+> dyn_data <- as.data.frame(dyn_data)
+> 
+> 
+> DynNom(fit_dyn, data = dyn_data)
+
+Listening on http://127.0.0.1:6950
+Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
+ℹ Please use `linewidth` instead.
+ℹ The deprecated feature was likely used in the ggplot2 package.
+  Please report the issue at <https://github.com/tidyverse/ggplot2/issues>.
+This warning is displayed once every 8 hours.
+Call `lifecycle::last_lifecycle_warnings()` to see where this warning was generated.
+`height` was translated to `width`.
+`height` was translated to `width`.
+`height` was translated to `width`.
+
+
+> 
